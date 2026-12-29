@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   Alert,
   Modal,
@@ -40,7 +40,6 @@ function DonutChart({ data, total, selectedCategory, onSelect }) {
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const selectedAmount = data.find(([kategori]) => kategori === selectedCategory)?.[1];
-  let offset = 0;
 
   if (!data.length || total <= 0) {
     return (
@@ -55,9 +54,12 @@ function DonutChart({ data, total, selectedCategory, onSelect }) {
     <View style={styles.chartWrap}>
       <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         <Circle cx={size / 2} cy={size / 2} r={radius} stroke="#E9EEF2" strokeWidth={strokeWidth} fill="none" />
-        {data.map(([kategori, jumlah]) => {
+        {data.map(([kategori, jumlah], index) => {
           const length = (jumlah / total) * circumference;
-          const circle = (
+          const offset = data
+            .slice(0, index)
+            .reduce((totalOffset, [, jumlahSebelumnya]) => totalOffset + (jumlahSebelumnya / total) * circumference, 0);
+          return (
             <Circle
               key={kategori}
               cx={size / 2}
@@ -75,8 +77,6 @@ function DonutChart({ data, total, selectedCategory, onSelect }) {
               origin={`${size / 2}, ${size / 2}`}
             />
           );
-          offset += length;
-          return circle;
         })}
       </Svg>
       <View style={styles.chartCenter}>
@@ -112,13 +112,6 @@ export default function Beranda({ navigation }) {
     }, [muat])
   );
 
-  useEffect(() => {
-    if (modalAnggaran) {
-      const tersimpan = Object.fromEntries(anggaran.map((item) => [item.kategori, String(item.batas)]));
-      setNilaiAnggaran(tersimpan);
-    }
-  }, [modalAnggaran, anggaran]);
-
   const pengeluaran = useMemo(() => daftar.filter((item) => item.jenis === 'keluar'), [daftar]);
   const pemasukan = useMemo(() => daftar.filter((item) => item.jenis === 'masuk'), [daftar]);
   const totalMasuk = pemasukan.reduce((total, item) => total + item.jumlah, 0);
@@ -133,11 +126,9 @@ export default function Beranda({ navigation }) {
     return Object.entries(hasil).sort((a, b) => b[1] - a[1]);
   }, [pengeluaran]);
 
-  useEffect(() => {
-    if (kategoriGrafikAktif && !dataGrafik.some(([kategori]) => kategori === kategoriGrafikAktif)) {
-      setKategoriGrafikAktif(null);
-    }
-  }, [dataGrafik, kategoriGrafikAktif]);
+  const kategoriGrafikAktifValid = dataGrafik.some(([kategori]) => kategori === kategoriGrafikAktif)
+    ? kategoriGrafikAktif
+    : null;
 
   const totalPerKategori = useMemo(() => {
     const hasil = {};
@@ -222,6 +213,12 @@ export default function Beranda({ navigation }) {
     }
   }
 
+  function bukaAnggaran() {
+    const tersimpan = Object.fromEntries(anggaran.map((item) => [item.kategori, String(item.batas)]));
+    setNilaiAnggaran(tersimpan);
+    setModalAnggaran(true);
+  }
+
   const filterBulan = (
     <View style={styles.monthPicker}>
       <TouchableOpacity onPress={bulanLalu} accessibilityLabel="Bulan sebelumnya" style={styles.monthArrow}>
@@ -298,12 +295,12 @@ export default function Beranda({ navigation }) {
             <Text style={styles.sectionTitle}>Anggaran bulanan</Text>
             <Text style={styles.sectionSubtitle}>Pantau batas belanja per kategori</Text>
           </View>
-          <TouchableOpacity style={styles.textButton} onPress={() => setModalAnggaran(true)}>
+          <TouchableOpacity style={styles.textButton} onPress={bukaAnggaran}>
             <Text style={styles.textButtonLabel}>Atur</Text>
           </TouchableOpacity>
         </View>
         {anggaran.length === 0 ? (
-          <TouchableOpacity style={styles.setupBudgetCard} onPress={() => setModalAnggaran(true)}>
+          <TouchableOpacity style={styles.setupBudgetCard} onPress={bukaAnggaran}>
             <Text style={styles.setupBudgetIcon}>＋</Text>
             <View style={{ flex: 1 }}>
               <Text style={styles.setupBudgetTitle}>Atur anggaran kategori</Text>
@@ -349,7 +346,7 @@ export default function Beranda({ navigation }) {
             <DonutChart
               data={dataGrafik}
               total={totalKeluar}
-              selectedCategory={kategoriGrafikAktif}
+              selectedCategory={kategoriGrafikAktifValid}
               onSelect={setKategoriGrafikAktif}
             />
             <View style={styles.legendList}>
@@ -358,8 +355,8 @@ export default function Beranda({ navigation }) {
               ) : dataGrafik.map(([kategori, jumlah]) => (
                 <TouchableOpacity
                   key={kategori}
-                  style={[styles.legendItem, kategoriGrafikAktif === kategori && styles.legendItemActive]}
-                  onPress={() => setKategoriGrafikAktif(kategoriGrafikAktif === kategori ? null : kategori)}
+                  style={[styles.legendItem, kategoriGrafikAktifValid === kategori && styles.legendItemActive]}
+                  onPress={() => setKategoriGrafikAktif(kategoriGrafikAktifValid === kategori ? null : kategori)}
                 >
                   <View style={[styles.legendDot, { backgroundColor: WARNA_KATEGORI[kategori] ?? '#64748B' }]} />
                   <View style={styles.legendTextWrap}>

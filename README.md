@@ -7,13 +7,13 @@ Aplikasi pencatatan keuangan pribadi berbasis **React Native dan Expo**. Keuanga
 ### Beranda
 
 <p align="center">
-  <img src="assets/screenshots/beranda.svg" alt="Tampilan beranda KeuanganApp" width="320">
+  <img src="assets/screenshots/beranda.svg.jpeg" alt="Tampilan beranda KeuanganApp" width="320">
 </p>
 
 ### Tambah Transaksi
 
 <p align="center">
-  <img src="assets/screenshots/tambah.svg" alt="Tampilan tambah transaksi KeuanganApp" width="320">
+  <img src="assets/screenshots/tambah.svg.jpeg" alt="Tampilan tambah transaksi KeuanganApp" width="320">
 </p>
 
 ## Fitur

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useState } from 'react';
 import { useSQLiteContext } from 'expo-sqlite';
 import { bulanIni, geserBulan } from '../utils';
 
@@ -26,10 +26,6 @@ export function TransaksiProvider({ children }) {
     setAnggaran(batas);
     setSaldoTotal(saldo?.total ?? 0);
   }, [db, bulan]);
-
-  useEffect(() => {
-    muat();
-  }, [muat]);
 
   async function tambah(data) {
     await db.runAsync(
